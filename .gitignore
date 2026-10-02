@@ -1,0 +1,7 @@
+config.h
+dgm
+grouptest
+*.o
+*~
+*.diff
+\#*\#

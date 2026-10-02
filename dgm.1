@@ -1,0 +1,262 @@
+.TH DGM 1 dgm\-VERSION
+.SH NAME
+dgm \- dynamic group manager
+.SH SYNOPSIS
+.B dgm
+.RB [ \-v ]
+.SH DESCRIPTION
+dgm is a dynamic window manager for X, a personal fork of dwm without
+tags: windows are grouped automatically, and the user mostly just decides their
+order.
+.P
+Windows form a list per screen. Consecutive windows in that list form
+.IR groups .
+A window opened in a group joins it at its head, until the group reaches a
+size set per layout; past that, the new window starts a group of its own in
+front of the current one. Groups can be split, merged, resized and reordered
+(see below), and their order is the order of the list. Each group has its own
+layout and master area size. Dialogs join the group of the window they belong
+to without counting towards its size.
+.P
+Windows are also grouped by
+.B WM_CLASS
+into
+.IR classes ,
+independently of groups.
+.P
+Each screen shows one group, the current one, in the group's layout: tiled
+with the master area on the left or on the right, monocle, or floating. The
+current group is the focused window's: focusing a window of another group shows
+that group. The window list in the bar lists every window, so the next and
+previous window keys walk through all groups. Two filters narrow this down:
+.TP
+.B narrow
+lists only the current group's windows, so the window keys stay within it.
+.TP
+.B class
+shows and lists only the windows of one class: on the screen, the current
+group's windows of that class.
+.P
+After the last group comes an empty slot: a window opened while it is shown
+starts a new group at the end. A new window that opens out of view, such as a
+dialog of a window in another group, is marked urgent.
+.P
+Each screen has a status bar showing, from left to right: the classes (the
+current one highlighted while the class filter is on, a small square on the
+focused window's class), while narrowed the key label of the current group,
+urgent windows, the layout, size and master area size of the current group, the
+text read from the root window name property, and the windows listed, each with
+its number (the focused one's title in red if it's a dialog). When not
+narrowed, the first window of each group is labelled with the key that shows the
+group instead; the current group's label is highlighted, and the windows from
+it to the next label are the ones on screen. A current group without windows
+listed, the empty slot or a group without windows of the filtered class, gets
+its label highlighted alone where it is in the list (the slot's after the last
+window). Lists that don't fit are scrolled, with arrows at either end; an arrow
+is coloured while the current group is scrolled past it. The colour of the
+focused window's border and of its bar entry show whether the class filter is
+on.
+.SH OPTIONS
+.TP
+.B \-v
+prints version information to stderr, then exits.
+.SH USAGE
+.SS Status bar
+.TP
+.B X root window name
+is read and displayed in the status text area. It can be set with the
+.BR xsetroot (1)
+command. Clicking it clears it.
+.TP
+.B Classes
+Button1 turns the class filter on for a class (on an arrow: the first or last
+class), the wheel steps through them, Button3 turns every filter off, Button2
+turns every filter off and starts
+.BR st (1)
+in a group of its own at the front.
+.TP
+.B Urgent windows
+A click shows the window's group and focuses it.
+.TP
+.B Layout
+Button1 tiles with the master area on the left, Button3 on the right, Button2
+sets monocle.
+.TP
+.B Group size and master area size
+Button1 grows the group by the next group's first window, Button3 hands its
+last window to the next group; the wheel changes the master area size.
+.TP
+.B Windows
+Button1 focuses a window (on an arrow: the first or last one), Button3 focuses it
+and narrows to its group, the wheel focuses the next or previous window, Button2
+shows its group and starts
+.BR st (1)
+there.
+.TP
+.B Group labels
+Each one goes to its group first. Button1 on the current group's label toggles
+narrowing as Mod4\-\e does; Button2 starts
+.BR st (1)
+in the group; Button3 turns every filter off. The wheel on the label after the
+classes (while narrowed) steps through the groups; on a label in the window list
+it focuses the next or previous window, as on the windows.
+.SS Keyboard commands
+.TP
+.B Mod4\-Shift\-Return
+Start
+.BR st (1).
+.TP
+.B Mod4\-p
+Spawn
+.BR dmenu (1)
+(as mydmenu) for launching other programs.
+.TP
+.B Mod4\-Shift\-p
+Start
+.BR pavucontrol (1).
+.TP
+.B Mod4\-[q w e r t a s d f g z x c v b n m]
+Show the 1st to 17th group, focusing its most recently focused window.
+.TP
+.B Mod4\-Shift\-[q w e r t a s d f g z x c v b n m]
+Move the focused window to the head of that group.
+.TP
+.B Mod4\-=
+Show the empty slot after the last group.
+.TP
+.B Mod4\-Shift\-=
+Move the focused window to a new group at the end.
+.TP
+.B Mod4\--
+Give the focused window a group of its own, in front of its group.
+.TP
+.B Mod4\-Shift\--
+Repair groups split into several parts. Never needed unless something went
+wrong; dgm logs it when it does anything.
+.TP
+.B Mod4\-\e
+Turn every filter off; with none on, narrow to the current group.
+.TP
+.B Mod4\-Shift\-[1..9, 0]
+Turn the class filter on for the 1st to 10th class, focusing its most recently
+focused window listed.
+.P
+The next keys work on classes while the class filter is on, else on groups.
+Every change of the current group, by these keys or by focusing a window of
+another group, makes the group left the previous one.
+.TP
+.B Mod4\-Tab
+Show the previous class or group.
+.TP
+.B Mod4\-y, Mod4\-o
+Show the first or last class or group.
+.TP
+.B Mod4\-u, Mod4\-i
+Show the previous or next class or group, stopping at the last group.
+.TP
+.B Mod4\-Shift\-y, Mod4\-Shift\-o
+Move the current class or group to the front or the end.
+.TP
+.B Mod4\-Shift\-u, Mod4\-Shift\-i
+Swap the current class or group with the previous or next one.
+.TP
+.B Mod4\-j, Mod4\-k
+Focus the next or previous window listed.
+.TP
+.B Mod4\-h, Mod4\-l
+Focus the first or last window listed.
+.TP
+.B Mod4\-[1..9, 0]
+Focus the 1st to 10th window listed.
+.TP
+.B Mod4\-Return
+Focus the previously focused window.
+.TP
+.B Mod4\-.
+Show and focus an urgent window.
+.TP
+.B Mod4\-Shift\-j, Mod4\-Shift\-k
+Swap the focused window with the next or previous one listed. With every window
+listed, crossing into another group is a step of its own that moves the window
+into that group, which is then shown; with the class filter on, it always
+takes its neighbour's group.
+.TP
+.B Mod4\-Shift\-h, Mod4\-Shift\-l
+Move the focused window to the head or tail of all windows, joining the first
+or last group (narrowed: of its group).
+.TP
+.B Mod4\-Control\-k, Mod4\-Control\-j
+Grow the group by the next group's first window, or hand its last window to
+the next group.
+.TP
+.B Mod4\-Control\-h, Mod4\-Control\-l
+Decrease or increase the master area size by 0.05 (Mod4\-Mod1: by 0.01).
+.TP
+.B Mod4\-', Mod4\-[, Mod4\-], Mod4\-;
+Set the group's layout: monocle, tiled with the master area on the left, on the
+right, floating.
+.TP
+.B Mod4\-space
+Toggle the focused window between tiled and floating state.
+.TP
+.B Mod4\-/
+Toggle the bar on and off.
+.TP
+.B Mod4\-Shift\-\e
+Toggle hiding all windows (show the desktop).
+.TP
+.B Mod4\-,
+Clear the status text.
+.TP
+.B Mod4\-\(ga
+Move the pointer into a corner of the screen, and on to the next corner.
+.TP
+.B Mod4\-Home, Mod4\-End
+Focus the previous or next screen, if any.
+.TP
+.B Mod4\-Shift\-Home, Mod4\-Shift\-End
+Send the focused window to the previous or next screen, if any.
+.TP
+.B Mod4\-Shift\-BackSpace
+Close the focused window.
+.TP
+.B Mod4\-Shift\-Delete
+Exit with status 1, for a wrapper script to restart dgm.
+.TP
+.B Mod4\-Shift\-Escape
+Quit dgm, if no window is open.
+.SS Mouse commands
+.TP
+.B Mod4\-Button1
+Move focused window while dragging. Tiled windows will be toggled to the floating state.
+.TP
+.B Mod4\-Button2
+Toggles focused window between floating and tiled state.
+.TP
+.B Mod4\-Button3
+Resize focused window while dragging. Tiled windows will be toggled to the floating state.
+.SH CUSTOMIZATION
+dgm is customized by creating a custom config.h and (re)compiling the source
+code. This keeps it fast, secure and simple.
+.SH SEE ALSO
+.BR dmenu (1),
+.BR pavucontrol (1),
+.BR st (1),
+.BR xsetroot (1)
+.SH ISSUES
+Java applications which use the XToolkit/XAWT backend may draw grey windows
+only. The XToolkit/XAWT backend breaks ICCCM-compliance in recent JDK 1.5 and early
+JDK 1.6 versions, because it assumes a reparenting window manager. Possible workarounds
+are using JDK 1.4 (which doesn't contain the XToolkit/XAWT backend) or setting the
+environment variable
+.BR AWT_TOOLKIT=MToolkit
+(to use the older Motif backend instead) or running
+.B xprop -root -f _NET_WM_NAME 32a -set _NET_WM_NAME LG3D
+or
+.B wmname LG3D
+(to pretend that a non-reparenting window manager is running that the
+XToolkit/XAWT backend can recognize) or when using OpenJDK setting the environment variable
+.BR _JAVA_AWT_WM_NONREPARENTING=1 .
+.SH BUGS
+This is a personal fork; report bugs in it to its author, not to the suckless
+mailing list.
