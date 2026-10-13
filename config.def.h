@@ -99,7 +99,7 @@ static const char *groups[] = {
 	{ MODKEY|ShiftMask,           KEY,   client_move_group,    {.i = IDX} },
 
 /* commands */
-static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
+static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[] = {
 	"mydmenu",
 	"-m",   dmenumon,
