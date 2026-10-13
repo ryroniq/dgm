@@ -488,7 +488,8 @@ arrangemon(Monitor *m)
 	if (!lt)
 		return;
 
-	strncpy(m->ltsymbol, lt->symbol, sizeof m->ltsymbol);
+	strncpy(m->ltsymbol, lt->symbol, sizeof(m->ltsymbol) - 1);
+	m->ltsymbol[sizeof(m->ltsymbol) - 1] = '\0';
 	if (lt->arrange)
 		lt->arrange(m);
 }
@@ -1109,7 +1110,8 @@ createmon(void)
 	Monitor *m;
 
 	m = ecalloc(1, sizeof(Monitor));
-	strncpy(m->ltsymbol, layouts[0].symbol, sizeof m->ltsymbol);
+	strncpy(m->ltsymbol, layouts[0].symbol, sizeof(m->ltsymbol) - 1);
+	m->ltsymbol[sizeof(m->ltsymbol) - 1] = '\0';
 	m->topbar = TOPBAR;
 	m->showbar = SHOWBAR;
 
