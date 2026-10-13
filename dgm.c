@@ -3015,7 +3015,11 @@ spawnpid(const Arg *arg)
 
 	if (arg->v == dmenucmd)
 		dmenumon[0] = '0' + selmon->num;
-	if ((pid = fork()) == 0) {
+	if ((pid = fork()) == -1) {
+		fprintf(stderr, "dgm: fork failed: %s\n", strerror(errno));
+		return -1;
+	}
+	if (pid == 0) {
 		if (dpy)
 			close(ConnectionNumber(dpy));
 		setsid();
