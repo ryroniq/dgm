@@ -1028,6 +1028,9 @@ configurenotify(XEvent *e)
 	int dirty;
 
 	if (ev->window == root) {
+		if (ev->width <= 0 || ev->height <= 0)
+			return;
+
 		dirty = (sw != ev->width || sh != ev->height);
 		sw = ev->width;
 		sh = ev->height;
