@@ -15,8 +15,12 @@ clickbar c1 5
 checkcls "class wheel: the next"                    "C ^X *Y"      c    c
 clickbar c1 1
 checkcls "class entry left click"                   "C *X ^Y"      ab   b
+key super+apostrophe
+check    "narrowed too: both filters"               "CG *cba"      ab   b
 clickbar C 3
-check    "class part right click: every filter off" "A *cba"       abc  b
+check    "class part right click: the class filter off" "G *cba"   abc  b
+key super+apostrophe
+check    "Mod+apostrophe: every client listed"      "A *cba"       abc  b
 
 checkbadge "one group: its label is current"        1
 checkbar "no label after the classes"               G 0
@@ -50,13 +54,13 @@ checkbadge "two groups: the 1st label is current"   1
 clickbar g2 1
 check    "another group's label: that group"        "A ^cb|*a"     a    a
 checkbadge "its label is now the current one"       2
-key super+backslash
+key super+apostrophe
 clickbar G 4
 check    "narrowed, label wheel: the previous group" "G *cb|^a"    bc   b
 clickbar G 5
 check    "and the next"                             "G ^cb|*a"     a    a
 clickbar G 3
-check    "label right click: every filter off"      "A ^cb|*a"     a    a
+check    "label right click: narrow off"            "A ^cb|*a"     a    a
 clickbar g2 5
 check    "wheel on a taskbar label: the next window" "A *cb|^a"    bc   c
 clickbar g2 1
@@ -70,7 +74,7 @@ check    "task wheel: the next window"              "A *cb|^a"     bc   b
 clickbar t3 3
 check    "task right click: narrow to its group"    "G ^cb|*a"     a    a
 
-key super+equal
+key super+y
 check    "the new-group slot"                       "G cb|^a|*"    ""   ""
 checkshown "narrowed there: the slot's label"      G
 checkbadge "and none in the taskbar"                0

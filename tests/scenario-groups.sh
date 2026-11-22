@@ -11,8 +11,8 @@ open a; open b; open c; open d; open e
 check "open a..e: grow up to tile's cap of 4"   "A *e|^dcba"   e     e
 key super+w
 check "Mod+w: the 2nd group shown"              "A ^e|*dcba"   abcd  d
-key super+backslash
-check "Mod+backslash: narrow"                   "G ^e|*dcba"   abcd  d
+key super+apostrophe
+check "Mod+apostrophe: narrow"                   "G ^e|*dcba"   abcd  d
 key super+ctrl+j
 check "incnclient -1: the last member splits"   "G ^e|*dcb|a"  bcd   d
 key super+shift+l
@@ -21,8 +21,8 @@ close c
 check "close c"                                 "G ^e|*bd|a"   bd    d
 key super+Tab
 check "Mod+Tab: the previous group"             "G *e|^bd|a"   e     e
-key super+backslash
-check "Mod+backslash again: every client listed" "A *e|^bd|a"  e     e
+key super+apostrophe
+check "Mod+apostrophe again: every client listed" "A *e|^bd|a"  e     e
 key super+ctrl+k
 check "incnclient +1: the next group's first"   "A *eb|^d|a"   be    e
 key super+3
@@ -33,7 +33,7 @@ key super+k
 check "k across a label: that group, prev set"  "A *eb|^zd|a"  be    b
 key super+Tab
 check "Mod+Tab: back, its latest window"        "A ^eb|*zd|a"  dz    z
-key super+shift+minus
+key super+shift+n
 check "normalize on a consistent list: nothing" "A ^eb|*zd|a"  dz    z
 
 # Mod+Shift+group key: client_move_group, the view following the window
@@ -46,8 +46,8 @@ check "Mod+Shift+q: back, its group dissolves"  "A *zeb|d|a"   bez   z
 key super+shift+q
 check "into its own group: nothing"             "A *zeb|d|a"   bez   z
 
-key super+equal
-check "Mod+equal: the new-group slot"           "A ^zeb|d|a|*" ""    ""
+key super+y
+check "Mod+y: the new-group slot"           "A ^zeb|d|a|*" ""    ""
 key super+j
 check "no window there: j does nothing"         "A ^zeb|d|a|*" ""    ""
 open y
@@ -55,12 +55,12 @@ check "a window there starts a group"           "A ^zeb|d|a|*y" y    y
 
 key super+q
 check "Mod+q"                                   "A *zeb|d|a|^y" bez  z
-key super+shift+equal
-check "Mod+Shift+equal: z to a new group"       "A ^eb|d|a|y|*z"  z  z
-key super+shift+equal
+key super+shift+y
+check "Mod+Shift+y: z to a new group"       "A ^eb|d|a|y|*z"  z  z
+key super+shift+y
 check "again, alone and last: nothing"          "A ^eb|d|a|y|*z"  z  z
 key super+e
-key super+shift+equal
+key super+shift+y
 check "alone mid-list: its group moves to the end" "A eb|d|y|^z|*a" a  a
 close a
 check "closing the last group's last: the slot" "A eb|d|y|^z|*"  ""  ""

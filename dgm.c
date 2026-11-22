@@ -154,6 +154,7 @@ static void banish_pointer(const Arg *arg);
 static void buttonpress(XEvent *e);
 static void checkotherwm(void);
 static void class_adjacent(const Arg *arg);
+static void class_off(const Arg *arg);
 static void class_select(const Arg *arg);
 static void class_stack(const Arg *arg);
 static void class_swap(const Arg *arg);
@@ -250,6 +251,7 @@ static pid_t spawnpid(const Arg *arg);
 static void tile(Monitor *m, int reverse);
 static void tile_l(Monitor *m);
 static void tile_r(Monitor *m);
+static void toggle_class(const Arg *arg);
 static void toggle_desktop(const Arg *arg);
 static void toggle_narrow(const Arg *arg);
 static void togglebar(const Arg *arg);
@@ -723,6 +725,17 @@ class_adjacent(const Arg *arg)
 	/* also turns the class filter on and clears hidden, since this is
 	 * reachable from the class list on the bar in any view */
 	viewclass(cls);
+}
+
+/* turn the class filter off; narrow stays as it is */
+void
+class_off(const Arg *arg)
+{
+	selmon->classview = 0;
+	selmon->hidden = 0;
+
+	focus(selmon->sel);
+	arrange(selmon);
 }
 
 void
@@ -1399,9 +1412,12 @@ drawbar(Monitor *m)
 	/* narrowed, the current group's label stays here, in one place whatever
 	 * group is shown; else it's in the taskbar among the others */
 	if (m->narrow) {
+		drw_rect(drw, x, 0, 0, bh, 0, 1);
+		x += 1;
+
 		const char *glabel = grouplabel(grp_index(m, m->curgrp), buf, sizeof(buf));
 		w = TEXTW(glabel);
-		drw_setscheme(drw, scheme[SCHEME_INDEX(m)]);
+		drw_setscheme(drw, scheme[SchemeGroup]);
 		drw_text(drw, x, 0, w, bh, lrpad / 2, glabel, 1);
 		x += w;
 		m->x_group = x;
@@ -1411,7 +1427,7 @@ drawbar(Monitor *m)
 	if (urg) {
 		for (i = 0; i < (int)urg; i++) {
 			drw_setscheme(drw, scheme[SchemeNormal]);
-			drw_rect(drw, x, 0, 1, bh, 0, 1);
+			drw_rect(drw, x, 0, 0, bh, 0, 1);
 			x += 1;
 
 			c = m->urgentclick[i].c;
@@ -1461,7 +1477,7 @@ drawbar(Monitor *m)
 		x += w;
 		m->x_status_text = x;
 
-		drw_rect(drw, x, 0, 1, bh, 0, 1);
+		drw_rect(drw, x, 0, 0, bh, 0, 1);
 		x += 1;
 	}
 
@@ -1473,7 +1489,6 @@ drawbar(Monitor *m)
 	const int w_rest_area = m->mw - x;
 	const int empty = cur_first < 0 && !m->hidden && !m->narrow;
 	if (w_rest_area > 100 && (c_cnt > 0 || empty)) {
-		const int s_idx = SCHEME_INDEX(m);
 		const char *elabel = NULL;
 		char ebuf[20];
 		int w_tasks = w_rest_area;
@@ -1525,7 +1540,7 @@ drawbar(Monitor *m)
 
 				int we = TEXTW(ellipsis_l);
 				drw_setscheme(drw, scheme[(cur_first >= 0 && cur_first < start)
-				                          || (elabel && cur_at < start) ? s_idx : SchemeNormal]);
+				                          || (elabel && cur_at < start) ? SchemeGroup : SchemeNormal]);
 				drw_text(drw, x, 0, we, bh, lrpad / 2, ellipsis_l, 0);
 				x += we;
 				w2 -= we;
@@ -1535,7 +1550,7 @@ drawbar(Monitor *m)
 			if (end < c_cnt) {
 				int we = TEXTW(ellipsis_r);
 				drw_setscheme(drw, scheme[cur_last >= end
-				                          || (elabel && cur_at > end) ? s_idx : SchemeNormal]);
+				                          || (elabel && cur_at > end) ? SchemeGroup : SchemeNormal]);
 				drw_text(drw, m->mw - we, 0, we, bh, lrpad / 2, ellipsis_r, 0);
 				end_x -= we;
 				w2 -= we;
@@ -1553,7 +1568,7 @@ drawbar(Monitor *m)
 				continue;
 
 			if (elabel && i == cur_at) {
-				x = drawemptylabel(m, x, elabel, s_idx);
+				x = drawemptylabel(m, x, elabel, SchemeGroup);
 				elabel = NULL;
 			}
 
@@ -1568,12 +1583,16 @@ drawbar(Monitor *m)
 			if (!m->narrow && (bar_i == 0 || gidx != prev_gidx)) {
 				const char *glabel = grouplabel(gidx, buf, sizeof(buf));
 				int wg = TEXTW(glabel);
-				drw_setscheme(drw, scheme[is_cur ? s_idx : SchemeGroup]);
+				drw_setscheme(drw, scheme[SchemeGroup]);
 				drw_text(drw, x, 0, wg, bh, lrpad / 2, glabel, is_cur);
 
 				w2 -= wg;
 				x += wg;
 				m->clientclick[bar_i].lx = x;
+
+				if (is_cur) {
+					drw_rect(drw, x - 1, 1, 1, bh, 0, 1);
+				}
 			}
 			prev_gidx = gidx;
 
@@ -1584,14 +1603,13 @@ drawbar(Monitor *m)
 				int w3 = TEXTW(clabels[i]);
 				drw_setscheme(drw, scheme[urgent ? SchemeUrgent : SchemeClntLbl]);
 				drw_text(drw, x, 0, w3, bh, lrpad / 2, clabels[i], is_selmon || urgent);
-
 				w2 -= w3;
 				x += w3;
 			}
 
 			/* a selected transient's title in its own color */
 			drw_setscheme(drw, scheme[!is_sel ? SchemeNormal
-			                          : c->istransient ? SchemeTransient : s_idx]);
+			                          : c->istransient ? SchemeTransient : SchemeGroup]);
 			drw_text(drw, x, 0, w2, bh, lrpad / 2, c->name, 0);
 
 			if (c->isfloating)
@@ -1610,7 +1628,7 @@ drawbar(Monitor *m)
 		}
 
 		if (elabel && cur_at >= start && cur_at <= end)
-			x = drawemptylabel(m, x, elabel, s_idx);
+			x = drawemptylabel(m, x, elabel, SchemeGroup);
 
 		if (x < end_x) {
 			drw_setscheme(drw, scheme[SchemeNormal]);
@@ -3078,6 +3096,17 @@ tile_r(Monitor *m)
 	tile(m, 1);
 }
 
+/* turn the class filter on for the focused window's class, or off again,
+ * independently of narrow. the focused window and its group stay */
+void
+toggle_class(const Arg *arg)
+{
+	if (selmon->classview)
+		class_off(arg);
+	else if (selmon->sel)
+		viewclass(selmon->sel->class);
+}
+
 void
 toggle_desktop(const Arg *arg)
 {
@@ -3087,13 +3116,13 @@ toggle_desktop(const Arg *arg)
 	arrange(selmon);
 }
 
-/* back to the plain view with every client listed from any filter, else
- * narrow the taskbar to the current group. what is shown stays the same,
- * except that the class filter goes */
+/* narrow the taskbar to the current group, or back to every client listed
+ * (view_all). what is shown stays the same; the class filter is left alone,
+ * see toggle_class */
 void
 toggle_narrow(const Arg *arg)
 {
-	if (selmon->classview || selmon->narrow) {
+	if (selmon->narrow) {
 		view_all(arg);
 		return;
 	}
@@ -3425,12 +3454,12 @@ updatewmhints(Client *c)
 	}
 }
 
-/* turn every filter off: the class filter and narrow */
+/* list every client again: narrow and hidden off. the class filter is
+ * separate and stays as it is (class_off, toggle_class) */
 void
 view_all(const Arg *arg)
 {
 	selmon->narrow = 0;
-	selmon->classview = 0;
 	selmon->hidden = 0;
 
 	focus(selmon->sel);
@@ -3438,7 +3467,8 @@ view_all(const Arg *arg)
 }
 
 /* view_all and spawn arg->v; its window starts a group at the head of the
- * client list, which is shown. it's recognized by _NET_WM_PID, so a program
+ * client list, which is shown (with the class filter on, it switches to the
+ * window's class, as for any new window). it's recognized by _NET_WM_PID, so a program
  * that doesn't set it (or forks before mapping) just attaches as usual */
 void
 view_all_spawn(const Arg *arg)

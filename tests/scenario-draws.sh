@@ -24,13 +24,14 @@ checkdraws "focus change: both monitors' bars"      2 super+j
 checkdraws "client_swap: the selected bar"          1 super+shift+j
 checkdraws "Mod+q: both bars (focus)"               2 super+q
 checkdraws "incnclient splitting sel off: both (focus)" 2 super+ctrl+j
-checkdraws "narrow: both bars (focus)"              2 super+backslash
-checkdraws "a class: both bars (focus)"             2 super+shift+1
-checkdraws "split: the selected bar"                1 super+minus
+checkdraws "narrow: both bars (focus)"              2 super+apostrophe
+checkdraws "a class: both bars (focus)"             2 super+F1
+checkdraws "split: the selected bar"                1 super+n
 
 # dragging a tiled window past the snap distance floats it mid-drag; the bar
 # (its floating mark) must be drawn then, not on release
-key super+backslash
+key super+apostrophe
+key super+ctrl+apostrophe
 key super+w
 id=$ID_c
 x=$(xwininfo -id $id | awk '/Absolute upper-left X/ { print $4 }')

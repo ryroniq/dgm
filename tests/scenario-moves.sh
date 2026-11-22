@@ -23,7 +23,7 @@ check "stack to the head: group 0"                 "A *fe|^dcba"          ef    
 
 key super+w
 check "Mod+w"                                      "A ^fe|*dcba"          abcd   d
-key super+backslash
+key super+apostrophe
 check "narrow"                                     "G ^fe|*dcba"          abcd   d
 key super+shift+k
 check "narrowed swap at the group's head: nothing" "G ^fe|*dcba"          abcd   d
@@ -40,7 +40,7 @@ key super+period
 check "Mod+period: to the urgent one's group"      "G *fue|^dtcba"        efu    u
 key super+Tab
 check "Mod+Tab: back"                              "G ^fue|*dtcba"        abcdt  t
-key super+m
+key super+b
 check "past the last group: the new-group slot"    "G fue|^dtcba|*"      ""     ""
 open g
 check "a window there starts a group"              "G fue|^dtcba|*g"     g      g
@@ -51,21 +51,21 @@ check "closing it returns to the group"            "G fue|*dtcba|g"      abcdt  
 
 key super+shift+i
 check "group_swap +1"                              "G fue|g|*dtcba"      abcdt  t
-key super+shift+y
+key super+shift+p
 check "group_stack +1: to the front"               "G *dtcba|fue|g"      abcdt  t
 
 key super+3
 check "Mod+3: the group's 3rd window"              "G *dtcba|fue|g"      abcdt  c
-key super+minus
+key super+n
 check "client_split: its own group in front"       "G *c|^dtba|fue|g"    c      c
-key super+minus
+key super+n
 check "client_split on a group of 1: nothing"      "G *c|^dtba|fue|g"    c      c
 key super+Tab
 check "Mod+Tab: back to the rest"                  "G ^c|*dtba|fue|g"    abdt   t
 close c
 check "closing the split-off group"                "G *dtba|fue|g"       abdt   t
 
-key super+backslash
+key super+apostrophe
 check "every client listed again"                  "A *dtba|fue|g"       abdt   t
 open v e
 check "a dialog for another group's window: urgent" "A *dtba|fuev!|g"    abdt   t

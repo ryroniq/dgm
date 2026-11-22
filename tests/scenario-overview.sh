@@ -19,8 +19,8 @@ key super+u
 check "Mod+u: the previous group"                   "A i|*hgfe|^dcba"  efgh  h
 key super+Tab
 check "Mod+Tab: the group before"                   "A i|^hgfe|*dcba"  abcd  d
-key super+y
-check "Mod+y: the first group"                      "A *i|hgfe|^dcba"  i     i
+key super+p
+check "Mod+p: the first group"                      "A *i|hgfe|^dcba"  i     i
 key super+o
 check "Mod+o: the last group"                       "A ^i|hgfe|*dcba"  abcd  d
 key super+k
@@ -30,15 +30,15 @@ check "one within the group: prev stays"            "A i|*hgfe|^dcba"  efgh  f
 
 key super+shift+i
 check "Mod+Shift+i: swap with the next group"       "A i|^dcba|*hgfe"  efgh  f
-key super+shift+y
-check "Mod+Shift+y: to the front"                   "A *hgfe|i|^dcba"  efgh  f
+key super+shift+p
+check "Mod+Shift+p: to the front"                   "A *hgfe|i|^dcba"  efgh  f
 key super+shift+o
 check "Mod+Shift+o: to the end"                     "A i|^dcba|*hgfe"  efgh  f
 key super+shift+u
 check "Mod+Shift+u: swap with the previous"         "A i|*hgfe|^dcba"  efgh  f
 
-key super+equal
-check "Mod+equal: the new-group slot"               "A i|^hgfe|dcba|*" ""    ""
+key super+y
+check "Mod+y: the new-group slot"               "A i|^hgfe|dcba|*" ""    ""
 key super+u
 check "Mod+u from the slot: the last group"         "A i|hgfe|*dcba"  abcd  d
 
