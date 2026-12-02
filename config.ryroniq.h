@@ -72,26 +72,25 @@ static const Layout layouts[] = {
 	/* growmax caps how far a group grows by itself as windows open in it (0:
 	 * never); past it a new window starts its own group. incnclient ignores it */
 	/* symbol     arrange     growmax */
-	{ "[M]",      monocle,    8 },
+	{ "[M]",      monocle,   10 },
 	{ "[]=",      tile_l,     4 },
 	{ "=[]",      tile_r,     4 },
-	{ "><>",      NULL,       6 },
-};
-
-/* client labels */
-static const char *clabels[] = {
-	"1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
+	{ "><>",      NULL,       0 },
 };
 
 /* group labels, indexed by group position (see GROUPKEYS) */
 static const char *groups[] = {
-	"K", "L", "D", "C", "V",
-	"N", "R", "S", "T", "G",
-	";", "X", "M", "W", "Z",
+	"1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
+};
+
+/* client labels */
+static const char *clabels[] = {
+	"S", "R", "E", "T", "G",
 };
 
 /* key definitions */
-#define MODKEY Mod4Mask
+#define AltMask Mod1Mask
+#define MODKEY  Mod4Mask
 #define CLIENTKEYS(KEY,IDX) \
 	{ MODKEY,                     KEY,   client_select,        {.i = IDX} },
 #define CLASSKEYS(KEY,IDX) \
@@ -119,63 +118,55 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,         XK_Delete,      reload,               {0} },
 	{ MODKEY|ShiftMask,         XK_Escape,      quit,                 {0} },
 	{ MODKEY|ShiftMask,      XK_BackSpace,      killclient,           {0} },
-	{ MODKEY,                        XK_i,      spawn,                {.v = dmenucmd} },
-	{ MODKEY|ShiftMask,              XK_i,      spawn,                {.v = termcmd} },
-	{ MODKEY|ShiftMask,         XK_Return,      spawn,                {.v = termcmd} },
-	{ MODKEY,                   XK_Return,      client_select,        {.i =  0} },
-	{ MODKEY,                      XK_Tab,      dwim_select,          {.i =  0} },
+	{ MODKEY,                   XK_Return,      client_stack,         {.i = -1} },
+	{ MODKEY|ShiftMask,         XK_Return,      group_stack,          {.i =  1} },
+	{ MODKEY|AltMask,           XK_Return,      group_select,         {.i =  1} },
+	{ MODKEY|ControlMask,       XK_Return,      client_split,         {0} },
+	{ MODKEY,                      XK_Tab,      group_select,         {.i =  0} },
 	{ MODKEY,                    XK_space,      togglefloating,       {0} },
-	{ MODKEY,               XK_apostrophe,      toggle_narrow,        {0} },
-	{ MODKEY|ShiftMask,     XK_apostrophe,      toggle_desktop,       {0} },
-	{ MODKEY|ControlMask,   XK_apostrophe,      toggle_class,         {0} },
-	{ MODKEY,                    XK_slash,      togglebar,            {0} },
-	{ MODKEY,                    XK_comma,      clear_status_text,    {0} },
-	{ MODKEY,                   XK_period,      client_select_urg,    {0} },
-	{ MODKEY,                    XK_grave,      banish_pointer,       {0} },
-	{ MODKEY,                        XK_j,      group_new,            {0} },
-	{ MODKEY|ShiftMask,              XK_j,      client_move_group,    {.i = INT_MAX} }, /* to a new group */
-	{ MODKEY,                        XK_b,      client_split,         {0} },
-	{ MODKEY|ShiftMask,              XK_b,      group_normalize,      {0} },
-	{ MODKEY,                        XK_p,      setlayout,            {.i =  0} },
-	{ MODKEY,              XK_bracketleft,      setlayout,            {.i =  1} },
-	{ MODKEY,             XK_bracketright,      setlayout,            {.i =  2} },
-	{ MODKEY,                XK_backslash,      setlayout,            {.i =  3} },
-	{ MODKEY,                        XK_q,      dwim_select,          {.i =  1} },
-	{ MODKEY,                        XK_u,      dwim_select,          {.i = -1} },
-	{ MODKEY|ShiftMask,              XK_q,      dwim_stack,           {.i =  1} },
-	{ MODKEY|ShiftMask,              XK_u,      dwim_stack,           {.i = -1} },
-	{ MODKEY,                        XK_f,      dwim_adjacent,        {.i = -1} },
-	{ MODKEY,                        XK_o,      dwim_adjacent,        {.i =  1} },
-	{ MODKEY|ShiftMask,              XK_f,      dwim_swap,            {.i = -1} },
-	{ MODKEY|ShiftMask,              XK_o,      dwim_swap,            {.i =  1} },
-	{ MODKEY,                        XK_h,      focusstack,           {.i =  1} },
-	{ MODKEY,                        XK_a,      focusstack,           {.i = -1} },
-	{ MODKEY|ShiftMask,              XK_h,      client_swap,          {.i =  1} },
-	{ MODKEY|ShiftMask,              XK_a,      client_swap,          {.i = -1} },
-	{ MODKEY|ControlMask,            XK_h,      incnclient,           {.i = -1} },
-	{ MODKEY|ControlMask,            XK_a,      incnclient,           {.i =  1} },
-	{ MODKEY,                        XK_y,      client_select,        {.i =  1} },
-	{ MODKEY,                        XK_e,      client_select,        {.i = -1} },
-	{ MODKEY|ShiftMask,              XK_y,      client_stack,         {.i = -1} },
-	{ MODKEY|ShiftMask,              XK_e,      client_stack,         {.i =  1} },
-	{ MODKEY|ControlMask,            XK_y,      setmfact,             {.f = -0.05} },
-	{ MODKEY|ControlMask,            XK_e,      setmfact,             {.f =  0.05} },
-	{ MODKEY|Mod1Mask,               XK_y,      setmfact,             {.f = -0.01} },
-	{ MODKEY|Mod1Mask,               XK_e,      setmfact,             {.f =  0.01} },
 	{ MODKEY,                    XK_minus,      focusmon,             {.i = -1} },
 	{ MODKEY,                    XK_equal,      focusmon,             {.i =  1} },
 	{ MODKEY|ShiftMask,          XK_minus,      client_move_mon,      {.i = -1} },
 	{ MODKEY|ShiftMask,          XK_equal,      client_move_mon,      {.i =  1} },
-	CLIENTKEYS(                      XK_1,      1)
-	CLIENTKEYS(                      XK_2,      2)
-	CLIENTKEYS(                      XK_3,      3)
-	CLIENTKEYS(                      XK_4,      4)
-	CLIENTKEYS(                      XK_5,      5)
-	CLIENTKEYS(                      XK_6,      6)
-	CLIENTKEYS(                      XK_7,      7)
-	CLIENTKEYS(                      XK_8,      8)
-	CLIENTKEYS(                      XK_9,      9)
-	CLIENTKEYS(                      XK_0,     10)
+	{ MODKEY,                        XK_x,      toggle_narrow,        {0} },
+	{ MODKEY,                        XK_d,      toggle_desktop,       {0} },
+	{ MODKEY,                        XK_j,      toggle_class,         {0} },
+	{ MODKEY,                        XK_f,      class_adjacent,       {.i = -1} },
+	{ MODKEY,                        XK_v,      class_adjacent,       {.i =  1} },
+	{ MODKEY|ShiftMask,              XK_f,      class_swap,           {.i = -1} },
+	{ MODKEY|ShiftMask,              XK_v,      class_swap,           {.i =  1} },
+	{ MODKEY|ControlMask,            XK_f,      class_stack,          {.i =  1} },
+	{ MODKEY|ControlMask,            XK_v,      class_stack,          {.i = -1} },
+	{ MODKEY,                        XK_p,      group_adjacent,       {.i = -1} },
+	{ MODKEY,                        XK_i,      group_adjacent,       {.i =  1} },
+	{ MODKEY|ShiftMask,              XK_p,      group_swap,           {.i = -1} },
+	{ MODKEY|ShiftMask,              XK_i,      group_swap,           {.i =  1} },
+	{ MODKEY|AltMask,                XK_p,      group_select,         {.i =  1} },
+	{ MODKEY|AltMask,                XK_i,      group_select,         {.i = -1} },
+	{ MODKEY|ControlMask,            XK_p,      group_stack,          {.i =  1} },
+	{ MODKEY|ControlMask,            XK_i,      group_stack,          {.i = -1} },
+	{ MODKEY,                        XK_n,      focusstack,           {.i =  1} },
+	{ MODKEY,                        XK_o,      focusstack,           {.i = -1} },
+	{ MODKEY|ShiftMask,              XK_n,      client_swap,          {.i =  1} },
+	{ MODKEY|ShiftMask,              XK_o,      client_swap,          {.i = -1} },
+	{ MODKEY,                        XK_c,      spawn,                {.v = dmenucmd} },
+	{ MODKEY|ShiftMask,              XK_c,      spawn,                {.v = termcmd} },
+	{ MODKEY,                        XK_y,      group_new,            {0} },
+	{ MODKEY|ShiftMask,              XK_y,      client_move_group,    {.i = INT_MAX} }, /* to a new group */
+	{ MODKEY,                        XK_m,      banish_pointer,       {0} },
+	{ MODKEY,                        XK_q,      client_select_urg,    {0} },
+	{ MODKEY,                        XK_z,      clear_status_text,    {0} },
+	{ MODKEY,                        XK_b,      togglebar,            {0} },
+	{ MODKEY,                        XK_h,      setlayout,            {.i =  0} },
+	{ MODKEY,                        XK_a,      setlayout,            {.i =  1} },
+	{ MODKEY,                        XK_u,      setlayout,            {.i =  2} },
+	{ MODKEY,                        XK_w,      setlayout,            {.i =  3} },
+	{ MODKEY,                     XK_Down,      incnclient,           {.i = -1} },
+	{ MODKEY,                       XK_Up,      incnclient,           {.i =  1} },
+	{ MODKEY,                     XK_Left,      setmfact,             {.f = -0.01} },
+	{ MODKEY,                    XK_Right,      setmfact,             {.f =  0.01} },
+	{ MODKEY|ControlMask,         XK_Left,      setmfact,             {.f = -0.05} },
+	{ MODKEY|ControlMask,        XK_Right,      setmfact,             {.f =  0.05} },
 	CLASSKEYS(                      XK_F1,      1)
 	CLASSKEYS(                      XK_F2,      2)
 	CLASSKEYS(                      XK_F3,      3)
@@ -188,21 +179,21 @@ static const Key keys[] = {
 	CLASSKEYS(                     XK_F10,     10)
 	CLASSKEYS(                     XK_F11,     11)
 	CLASSKEYS(                     XK_F12,     12)
-	GROUPKEYS(                       XK_k,      1)
-	GROUPKEYS(                       XK_l,      2)
-	GROUPKEYS(                       XK_d,      3)
-	GROUPKEYS(                       XK_c,      4)
-	GROUPKEYS(                       XK_v,      5)
-	GROUPKEYS(                       XK_n,      6)
-	GROUPKEYS(                       XK_r,      7)
-	GROUPKEYS(                       XK_s,      8)
-	GROUPKEYS(                       XK_t,      9)
-	GROUPKEYS(                       XK_g,     10)
-	GROUPKEYS(               XK_semicolon,     11)
-	GROUPKEYS(                       XK_x,     12)
-	GROUPKEYS(                       XK_m,     13)
-	GROUPKEYS(                       XK_w,     14)
-	GROUPKEYS(                       XK_z,     15)
+	GROUPKEYS(                       XK_1,      1)
+	GROUPKEYS(                       XK_2,      2)
+	GROUPKEYS(                       XK_3,      3)
+	GROUPKEYS(                       XK_4,      4)
+	GROUPKEYS(                       XK_5,      5)
+	GROUPKEYS(                       XK_6,      6)
+	GROUPKEYS(                       XK_7,      7)
+	GROUPKEYS(                       XK_8,      8)
+	GROUPKEYS(                       XK_9,      9)
+	GROUPKEYS(                       XK_0,     10)
+	CLIENTKEYS(                      XK_s,      1)
+	CLIENTKEYS(                      XK_r,      2)
+	CLIENTKEYS(                      XK_e,      3)
+	CLIENTKEYS(                      XK_t,      4)
+	CLIENTKEYS(                      XK_g,      5)
 };
 
 /* button definitions */

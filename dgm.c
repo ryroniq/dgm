@@ -180,10 +180,6 @@ static void detachstack(Client *c);
 static Monitor *dirtomon(int dir);
 static void drawbar(Monitor *m);
 static int drawemptylabel(Monitor *m, int x, const char *label, int scm);
-static void dwim_adjacent(const Arg *arg);
-static void dwim_select(const Arg *arg);
-static void dwim_stack(const Arg *arg);
-static void dwim_swap(const Arg *arg);
 static void enternotify(XEvent *e);
 static void expose(XEvent *e);
 static void flushbars(void);
@@ -201,7 +197,6 @@ static void grabbuttons(Client *c, int focused);
 static void grabkeys(void);
 static void group_adjacent(const Arg *arg);
 static void group_new(const Arg *arg);
-static void group_normalize(const Arg *arg);
 static void group_select(const Arg *arg);
 static void group_stack(const Arg *arg);
 static void group_swap(const Arg *arg);
@@ -704,6 +699,11 @@ class_adjacent(const Arg *arg)
 	if (!arg || !classes)
 		return;
 
+	if (!selmon->classview && selmon->sel) {
+		viewclass(selmon->sel->class);
+		return;
+	}
+
 	/* no class chosen yet (e.g. right after startup): start at the first */
 	if (!selmon->curcls) {
 		viewclass(classes);
@@ -713,13 +713,11 @@ class_adjacent(const Arg *arg)
 	if (arg->i > 0) {
 		cls = selmon->curcls->next;
 		if (!cls)
-			cls = classes;
+			class_off(arg);
 	} else {
 		for (cls = classes; cls && cls->next != selmon->curcls; cls = cls->next);
 		if (!cls)
-			for (cls = selmon->curcls->next; cls && cls->next; cls = cls->next);
-		if (!cls) /* curcls is the only class */
-			cls = selmon->curcls;
+			class_off(arg);
 	}
 
 	/* also turns the class filter on and clears hidden, since this is
@@ -966,7 +964,7 @@ client_stack(const Arg *arg)
 	/* narrowed to the head/tail of the group, else of the whole list,
 	 * joining the first/last group there. which window leads never changes
 	 * a group's params: they belong to the group */
-	grp_stack(selmon, sel, arg->i, !selmon->narrow);
+	grp_stack(selmon, sel, arg->i, 0); //selmon->narrow);
 	arrange(selmon);
 }
 
@@ -1451,7 +1449,11 @@ drawbar(Monitor *m)
 		x += w;
 		m->x_layout = x;
 
-		snprintf(buf, sizeof(buf), "%d", grp_size(m, pg));
+		int cap = m->curgrp ? layouts[m->curgrp->params.lt_idx].growmax : 0;
+		if (cap)
+			snprintf(buf, sizeof(buf), "%d / %d", grp_size(m, pg), cap);
+		else
+			snprintf(buf, sizeof(buf), "%d", grp_size(m, pg));
 		w = TEXTW(buf);
 		drw_setscheme(drw, scheme[SchemeNclient]);
 		drw_text(drw, x, 0, w, bh, lrpad / 2, buf, 0);
@@ -1706,43 +1708,6 @@ drawemptylabel(Monitor *m, int x, const char *label, int scm)
 	m->x_empty_l = x;
 	m->x_empty = x + w;
 	return m->x_empty;
-}
-
-/* the dwim keys work on classes with the class filter on, else on groups */
-void
-dwim_adjacent(const Arg *arg)
-{
-	if (selmon->classview)
-		class_adjacent(arg);
-	else
-		group_adjacent(arg);
-}
-
-void
-dwim_select(const Arg *arg)
-{
-	if (selmon->classview)
-		class_select(arg);
-	else
-		group_select(arg);
-}
-
-void
-dwim_stack(const Arg *arg)
-{
-	if (selmon->classview)
-		class_stack(arg);
-	else
-		group_stack(arg);
-}
-
-void
-dwim_swap(const Arg *arg)
-{
-	if (selmon->classview)
-		class_swap(arg);
-	else
-		group_swap(arg);
 }
 
 void
@@ -2057,20 +2022,6 @@ group_new(const Arg *arg)
 	viewgroup(selmon, NULL);
 }
 
-/* safety net: re-gather a group split into several runs (grp_normalize).
- * with the list kept consistent there's nothing to do, so doing anything
- * points at a bug, and is logged */
-void
-group_normalize(const Arg *arg)
-{
-	int moved = grp_normalize(selmon);
-
-	if (!moved)
-		return;
-	fprintf(stderr, "dgm: normalize: %d client(s) were out of their group's run\n", moved);
-	arrange(selmon);
-}
-
 void
 group_select(const Arg *arg)
 {
@@ -2119,7 +2070,7 @@ grouplabel(uint idx, char *buf, size_t size)
 {
 	if (idx < LENGTH(groups))
 		return groups[idx];
-	snprintf(buf, size, "(%u)", idx);
+	snprintf(buf, size, "(%u)", idx + 1);
 	return buf;
 }
 
