@@ -2,7 +2,8 @@
 # Headless tests: builds dgm from this tree with config.def.h, -DDEBUG and
 # sanitizers, then runs every tests/scenario-*.sh, each against its own
 # private Xvfb server. Needs Xvfb, xdotool, xprop and xwininfo. Scenarios
-# assume config.def.h's keys and layouts. Logs and screenshots are kept in
+# press keys by the command they're bound to in config.def.h (cmd in
+# lib.sh), and assume its layouts. Logs and screenshots are kept in
 # a temporary directory when something fails. SCENARIOS, a list of scenario
 # files, runs just those.
 set -e
@@ -25,6 +26,14 @@ done
 cc -fsanitize=address,undefined -o "$OUT/dgm" "$OUT"/src/*.o \
 	$(pkg-config --libs x11 xft fontconfig) -lXinerama
 cc -o "$OUT/mkwin" "$R/tests/mkwin.c" -lX11
+
+# the key table for cmd: one "function argument key" line per binding in
+# keys[], macros expanded, e.g. "group_swap -1 super+shift+m" ({0}: "0")
+cc -E -P -x c "$R/config.def.h" |
+	grep -oE '\{ *[A-Za-z0-9_|]+ *, *XK_[A-Za-z0-9_]+ *, *[A-Za-z_]+ *, *\{[^}]*\} *\}' |
+	sed -E 's/\{ *([^ ,]+) *, *XK_([^ ,]+) *, *([^ ,]+) *, *\{ *(\.[a-z] *= *)?([^ }]*) *\} *\}/\3 \5 \1+\2/' |
+	sed -E 's/Mod4Mask/super/; s/ShiftMask/shift/; s/ControlMask/ctrl/; s/Mod1Mask/alt/; s/\|/+/g' \
+	>"$OUT/keys"
 
 status=0
 for t in ${SCENARIOS:-"$R"/tests/scenario-*.sh}; do

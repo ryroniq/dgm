@@ -10,17 +10,17 @@ check    "open a b (X), c (Y)"                      "A *cba"       abc  c
 checkcls "no class chosen yet"                      "A X Y"        abc  c
 
 clickbar c1 5
-checkcls "class wheel with none chosen: the 1st"    "C *X Y"       ab   b
+checkcls "class wheel, filter off: the focused one's" "C X *Y"     c    c
 clickbar c1 5
-checkcls "class wheel: the next"                    "C ^X *Y"      c    c
+checkcls "class wheel past the last: filter off"    "A X *Y"       abc  c
 clickbar c1 1
 checkcls "class entry left click"                   "C *X ^Y"      ab   b
-key super+apostrophe
+cmd toggle_narrow
 check    "narrowed too: both filters"               "CG *cba"      ab   b
 clickbar C 3
 check    "class part right click: the class filter off" "G *cba"   abc  b
-key super+apostrophe
-check    "Mod+apostrophe: every client listed"      "A *cba"       abc  b
+cmd toggle_narrow
+check    "toggle_narrow: every client listed"       "A *cba"       abc  b
 
 checkbadge "one group: its label is current"        1
 checkbar "no label after the classes"               G 0
@@ -54,7 +54,7 @@ checkbadge "two groups: the 1st label is current"   1
 clickbar g2 1
 check    "another group's label: that group"        "A ^cb|*a"     a    a
 checkbadge "its label is now the current one"       2
-key super+apostrophe
+cmd toggle_narrow
 clickbar G 4
 check    "narrowed, label wheel: the previous group" "G *cb|^a"    bc   b
 clickbar G 5
@@ -74,7 +74,7 @@ check    "task wheel: the next window"              "A *cb|^a"     bc   b
 clickbar t3 3
 check    "task right click: narrow to its group"    "G ^cb|*a"     a    a
 
-key super+y
+cmd group_new
 check    "the new-group slot"                       "G cb|^a|*"    ""   ""
 checkshown "narrowed there: the slot's label"      G
 checkbadge "and none in the taskbar"                0

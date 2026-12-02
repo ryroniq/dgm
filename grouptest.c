@@ -320,7 +320,7 @@ test_move(void)
 }
 
 static void
-test_normalize(void)
+test_check(void)
 {
 	Monitor m;
 	Group *q, *w, *e;
@@ -341,9 +341,6 @@ test_normalize(void)
 	}
 	m.curgrp = q;
 	expect_int("scattered groups fail grp_check", grp_check(&m), 0);
-	expect_int("normalize moves 2 clients", grp_normalize(&m), 2);
-	expect(&m, "gathered at first appearance", "*ac|be|d");
-	expect_int("normalize on a consistent list moves 0", grp_normalize(&m), 0);
 	teardown(&m);
 }
 
@@ -359,7 +356,7 @@ main(void)
 	test_resize();
 	test_split();
 	test_move();
-	test_normalize();
+	test_check();
 
 	printf("%s: %d failure%s\n", failures ? "FAILED" : "passed", failures,
 	       failures == 1 ? "" : "s");

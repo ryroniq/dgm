@@ -50,7 +50,7 @@ stop() {
 		eval "kill \$PID_$n 2>/dev/null"
 	done
 	sleep 0.5
-	xdotool key super+shift+Escape   # quit: cleanup(), then LeakSanitizer
+	cmd quit   # cleanup(), then LeakSanitizer
 	sleep 1
 	if kill -0 $DGM 2>/dev/null; then
 		fail "dgm did not quit"
@@ -116,6 +116,18 @@ close() {
 key() {
 	xdotool key "$@"
 	sleep 0.3
+}
+
+# cmd FUNC [ARG]: press the key bound to FUNC in config.def.h, with ARG as
+# its argument ({.i = -1}: -1, {0}: 0; any binding of FUNC without ARG), so
+# the scenarios don't depend on the layout of the keys
+cmd() {
+	k=$(awk -v f="$1" -v a="$2" '$1 == f && (a == "" || $2 == a) { print $3; exit }' "$OUT/keys")
+	if [ -z "$k" ]; then
+		fail "no key bound to $*"
+		return
+	fi
+	key "$k"
 }
 
 groups() {

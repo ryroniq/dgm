@@ -18,6 +18,12 @@ front of the current one. Groups can be split, merged, resized and reordered
 layout and master area size. Dialogs join the group of the window they belong
 to without counting towards its size.
 .P
+In practice one to three groups are at hand for the work in progress. When an
+interruption or a new idea comes, open a window or pick up an existing group
+and bring it to the front; when that's done, pick up the next one. So the main
+commands bring things to the front: a window to the head of its group, and a
+group to the head of the list, as Mod4\-Return zooms in dwm.
+.P
 Windows are also grouped by
 .B WM_CLASS
 into
@@ -45,9 +51,11 @@ dialog of a window in another group, is marked urgent.
 Each screen has a status bar showing, from left to right: the classes (the
 current one highlighted while the class filter is on, a small square on the
 focused window's class), while narrowed the key label of the current group,
-urgent windows, the layout, size and master area size of the current group, the
-text read from the root window name property, and the windows listed, each with
-its number (the focused one's title in red if it's a dialog). When not
+urgent windows, the layout, size (and, if the layout has one, the size at which
+the group stops growing) and master area size of the current group, the text
+read from the root window name property, and the windows listed, the first ones
+labelled with the key that focuses them (the focused one's title in red if it's
+a dialog). When not
 narrowed, the first window of each group is labelled with the key that shows the
 group instead; the current group's label is highlighted, and the windows from
 it to the next label are the ones on screen. A current group without windows
@@ -70,7 +78,8 @@ command. Clicking it clears it.
 .TP
 .B Classes
 Button1 turns the class filter on for a class (on an arrow: the first or last
-class), the wheel steps through them, Button3 turns the class filter off,
+class), the wheel steps through them as Mod4\-u and Mod4\-p do, Button3 turns
+the class filter off,
 Button2 stops narrowing and starts
 .BR st (1)
 in a group of its own at the front.
@@ -95,84 +104,61 @@ there.
 .TP
 .B Group labels
 Each one goes to its group first. Button1 on the current group's label toggles
-narrowing as Mod4\-' does; Button2 starts
+narrowing as Mod4\-q does; Button2 starts
 .BR st (1)
 in the group; Button3 stops narrowing. The wheel on the label after the
 classes (while narrowed) steps through the groups; on a label in the window list
 it focuses the next or previous window, as on the windows.
 .SS Keyboard commands
-.TP
-.B Mod4\-Shift\-Return, Mod4\-Shift\-;
-Start
-.BR st (1).
-.TP
-.B Mod4\-;
-Spawn
-.BR dmenu (1)
-(as mydmenu) for launching other programs.
-.TP
-.B Mod4\-[q w e r t a s d f g z x c v b]
-Show the 1st to 15th group, focusing its most recently focused window.
-.TP
-.B Mod4\-Shift\-[q w e r t a s d f g z x c v b]
-Move the focused window to the head of that group.
-.TP
-.B Mod4\-y
-Show the empty slot after the last group.
-.TP
-.B Mod4\-Shift\-y
-Move the focused window to a new group at the end.
-.TP
-.B Mod4\-n
-Give the focused window a group of its own, in front of its group.
-.TP
-.B Mod4\-Shift\-n
-Repair groups split into several parts. Never needed unless something went
-wrong; dgm logs it when it does anything.
-.TP
-.B Mod4\-'
-Narrow to the current group; while narrowed, list every window again.
-.TP
-.B Mod4\-Control\-'
-Turn the class filter on for the focused window's class, or off again. Narrowing stays
-as it is.
-.TP
-.B Mod4\-[F1..F12]
-Turn the class filter on for the 1st to 12th class, focusing its most recently
-focused window listed.
-.P
-The next keys work on classes while the class filter is on, else on groups.
 Every change of the current group, by these keys or by focusing a window of
 another group, makes the group left the previous one.
 .TP
+.B Mod4\-Return
+Move the focused window to the head of its group, where tiling puts the master.
+.TP
+.B Mod4\-Shift\-Return, Mod4\-Control\-h
+Move the current group to the front of the list.
+.TP
+.B Mod4\-Control\-l
+Move the current group to the end of the list.
+.TP
 .B Mod4\-Tab
-Show the previous class or group.
+Show the previous group.
 .TP
-.B Mod4\-p, Mod4\-o
-Show the first or last class or group.
+.B Mod4\-Mod1\-Return, Mod4\-Mod1\-h
+Show the first group.
 .TP
-.B Mod4\-u, Mod4\-i
-Show the previous or next class or group, stopping at the last group.
+.B Mod4\-Mod1\-l
+Show the last group.
 .TP
-.B Mod4\-Shift\-p, Mod4\-Shift\-o
-Move the current class or group to the front or the end.
+.B Mod4\-h, Mod4\-l
+Show the previous or next group, stopping at the last one.
 .TP
-.B Mod4\-Shift\-u, Mod4\-Shift\-i
-Swap the current class or group with the previous or next one.
+.B Mod4\-Shift\-h, Mod4\-Shift\-l
+Swap the current group with the previous or next one.
+.TP
+.B Mod4\-[1..9, 0]
+Show the 1st to 10th group, focusing its most recently focused window.
+.TP
+.B Mod4\-Shift\-[1..9, 0]
+Move the focused window to the head of that group.
+.TP
+.B Mod4\-'
+Show the empty slot after the last group.
+.TP
+.B Mod4\-Shift\-'
+Move the focused window to a new group at the end.
+.TP
+.B Mod4\-Control\-Return
+Give the focused window a group of its own, in front of its group.
 .TP
 .B Mod4\-j, Mod4\-k
 Focus the next or previous window listed.
 .TP
-.B Mod4\-h, Mod4\-l
-Focus the first or last window listed.
+.B Mod4\-[a s d f g]
+Focus the 1st to 5th window listed.
 .TP
-.B Mod4\-[1..9, 0]
-Focus the 1st to 10th window listed.
-.TP
-.B Mod4\-Return
-Focus the previously focused window.
-.TP
-.B Mod4\-.
+.B Mod4\-v
 Show and focus an urgent window.
 .TP
 .B Mod4\-Shift\-j, Mod4\-Shift\-k
@@ -181,34 +167,62 @@ listed, crossing into another group is a step of its own that moves the window
 into that group, which is then shown; with the class filter on, it always
 takes its neighbour's group.
 .TP
-.B Mod4\-Shift\-h, Mod4\-Shift\-l
-Move the focused window to the head or tail of all windows, joining the first
-or last group (narrowed: of its group).
-.TP
-.B Mod4\-Control\-k, Mod4\-Control\-j
+.B Mod4\-Up, Mod4\-Down
 Grow the group by the next group's first window, or hand its last window to
 the next group.
 .TP
-.B Mod4\-Control\-h, Mod4\-Control\-l
-Decrease or increase the master area size by 0.05 (Mod4\-Mod1: by 0.01).
+.B Mod4\-Left, Mod4\-Right
+Decrease or increase the master area size by 0.01 (Mod4\-Control: by 0.05).
 .TP
-.B Mod4\-m, Mod4\-[, Mod4\-], Mod4\-\e
+.B Mod4\-m, Mod4\-,, Mod4\-., Mod4\-/
 Set the group's layout: monocle, tiled with the master area on the left, on the
 right, floating.
+.TP
+.B Mod4\-q
+Narrow to the current group; while narrowed, list every window again.
+.TP
+.B Mod4\-y
+Turn the class filter on for the focused window's class, or off again. Narrowing
+stays as it is.
+.TP
+.B Mod4\-u, Mod4\-p
+With the class filter off, turn it on for the focused window's class; with it
+on, show the previous or next class, turning the filter off past the first or
+last.
+.TP
+.B Mod4\-Shift\-u, Mod4\-Shift\-p
+Swap the class (the filtered one, else the focused window's) with the previous
+or next one in the class list.
+.TP
+.B Mod4\-Control\-u, Mod4\-Control\-p
+Move the class to the front or the end of the class list.
+.TP
+.B Mod4\-[F1..F12]
+Turn the class filter on for the 1st to 12th class, focusing its most recently
+focused window listed.
+.TP
+.B Mod4\-Shift\-;
+Start
+.BR st (1).
+.TP
+.B Mod4\-;
+Spawn
+.BR dmenu (1)
+(as mydmenu) for launching other programs.
 .TP
 .B Mod4\-space
 Toggle the focused window between tiled and floating state.
 .TP
-.B Mod4\-/
+.B Mod4\-n
 Toggle the bar on and off.
 .TP
-.B Mod4\-Shift\-'
+.B Mod4\-r
 Toggle hiding all windows (show the desktop).
 .TP
-.B Mod4\-,
+.B Mod4\-b
 Clear the status text.
 .TP
-.B Mod4\-\(ga
+.B Mod4\-c
 Move the pointer into a corner of the screen, and on to the next corner.
 .TP
 .B Mod4\--, Mod4\-=

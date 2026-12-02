@@ -12,6 +12,16 @@ The point is to decide as little as possible yourself — mainly the order of
 windows — and let the window manager do the rest, the way dwm's layouts
 already automate arranging windows on screen.
 
+The design follows how the work actually goes: usually one to three groups
+are at hand for whatever is in progress. When an interruption or a new idea
+comes, you open a window or pick up an existing group and bring it to the
+front; when that's done or something else comes up, you pick up the next one
+and repeat. So the one operation dgm really needs is **bringing things to
+the front**, as Mod+Return does for a window in stock dwm: in dgm it moves a
+window to the head of its group, and the same works for a whole group in the
+list. Everything else (switching between neighbouring groups, narrowing the
+bar, the class filter, reordering) is convenience on top of that.
+
 `dgm.1` describes the behavior and default keys, `CLAUDE.md` the design and
 code, and `config.def.h` the bindings, which differ substantially from stock
 dwm's.

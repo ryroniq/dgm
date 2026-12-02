@@ -158,6 +158,7 @@ static void class_off(const Arg *arg);
 static void class_select(const Arg *arg);
 static void class_stack(const Arg *arg);
 static void class_swap(const Arg *arg);
+static Class *classtarget(void);
 static void cleanup(void);
 static void cleanupmon(Monitor *mon);
 static void clear_status_text(const Arg *arg);
@@ -692,37 +693,32 @@ checkotherwm(void)
 	XSync(dpy, False);
 }
 
+/* the class filter off, turn it on for the focused window's class (the
+ * first class without a selection); on, step to the next (> 0) or previous
+ * (< 0) class, turning it off past either end of the class list */
 void
 class_adjacent(const Arg *arg)
 {
 	Class *cls;
-	if (!arg || !classes)
+
+	if (!arg || !arg->i || !classes)
 		return;
 
-	if (!selmon->classview && selmon->sel) {
-		viewclass(selmon->sel->class);
-		return;
-	}
-
-	/* no class chosen yet (e.g. right after startup): start at the first */
-	if (!selmon->curcls) {
-		viewclass(classes);
+	if (!selmon->classview || !selmon->curcls) {
+		cls = classtarget();
+		viewclass(cls ? cls : classes);
 		return;
 	}
 
-	if (arg->i > 0) {
+	if (arg->i > 0)
 		cls = selmon->curcls->next;
-		if (!cls)
-			class_off(arg);
-	} else {
+	else
 		for (cls = classes; cls && cls->next != selmon->curcls; cls = cls->next);
-		if (!cls)
-			class_off(arg);
-	}
 
-	/* also turns the class filter on and clears hidden, since this is
-	 * reachable from the class list on the bar in any view */
-	viewclass(cls);
+	if (cls)
+		viewclass(cls);
+	else
+		class_off(arg);
 }
 
 /* turn the class filter off; narrow stays as it is */
@@ -755,10 +751,12 @@ class_select(const Arg *arg)
 	viewclass(cls);
 }
 
+/* move the class (classtarget) to the front (> 0) or the end (< 0) of the
+ * class list */
 void
 class_stack(const Arg *arg)
 {
-	Class *cls = selmon->curcls;
+	Class *cls = classtarget();
 	if (!arg || !classes || !cls)
 		return;
 
@@ -783,10 +781,11 @@ class_stack(const Arg *arg)
 	markbar(selmon);
 }
 
+/* swap the class (classtarget) with the next (> 0) or previous (< 0) one */
 void
 class_swap(const Arg *arg)
 {
-	Class *cls = selmon->curcls;
+	Class *cls = classtarget();
 	if (!arg || !classes || !cls)
 		return;
 
@@ -812,6 +811,16 @@ class_swap(const Arg *arg)
 	}
 
 	markbar(selmon);
+}
+
+/* the class the class commands act on: curcls under the class filter, else
+ * the focused window's (curcls is then just the last class viewed) */
+Class *
+classtarget(void)
+{
+	if (selmon->classview)
+		return selmon->curcls;
+	return selmon->sel ? selmon->sel->class : NULL;
 }
 
 void
@@ -961,10 +970,10 @@ client_stack(const Arg *arg)
 	if (!arg || !arg->i || !sel)
 		return;
 
-	/* narrowed to the head/tail of the group, else of the whole list,
-	 * joining the first/last group there. which window leads never changes
-	 * a group's params: they belong to the group */
-	grp_stack(selmon, sel, arg->i, 0); //selmon->narrow);
+	/* to the head/tail of its group, narrowed or not: dwm's zoom within the
+	 * group. which window leads never changes the group's params: they
+	 * belong to the group */
+	grp_stack(selmon, sel, arg->i, 0);
 	arrange(selmon);
 }
 
@@ -2063,8 +2072,8 @@ group_swap(const Arg *arg)
 	arrange(selmon);
 }
 
-/* label for group idx: its groups[] entry, or "(idx)" written into buf past
- * the end of groups[] */
+/* label for group idx: its groups[] entry, or "(n)" with its 1-based
+ * position written into buf past the end of groups[] */
 const char *
 grouplabel(uint idx, char *buf, size_t size)
 {
@@ -3054,8 +3063,8 @@ toggle_class(const Arg *arg)
 {
 	if (selmon->classview)
 		class_off(arg);
-	else if (selmon->sel)
-		viewclass(selmon->sel->class);
+	else
+		viewclass(classtarget());
 }
 
 void

@@ -364,27 +364,3 @@ grp_check(Monitor *m)
 	}
 	return 1;
 }
-
-/* gather every group's members into one run where the group first appears,
- * keeping the order of groups and of members within each. returns how many
- * clients had to move: 0 whenever the list was already consistent */
-static inline int
-grp_normalize(Monitor *m)
-{
-	Client **pp = &m->clients, *prev = NULL;
-	int moved = 0;
-
-	while (*pp) {
-		Client *c = *pp;
-		if (prev && prev->group != c->group && grp_head(m, c->group) != pp) {
-			/* c's group has an earlier run that already ended */
-			*pp = c->next;
-			grp_splice(grp_tail(m, c->group), c);
-			moved++;
-			continue;
-		}
-		prev = c;
-		pp = &c->next;
-	}
-	return moved;
-}

@@ -16,15 +16,15 @@ checkptr() {
 }
 
 xdotool mousemove 600 350
-key super+grave
+cmd banish_pointer
 checkptr "from mid-screen: top-left"        0    0
-key super+grave
+cmd banish_pointer
 checkptr "then top-right"                   1199 0
-key super+grave
+cmd banish_pointer
 checkptr "then bottom-left"                 0    699
-key super+grave
+cmd banish_pointer
 checkptr "then bottom-right"                1199 699
-key super+grave
+cmd banish_pointer
 checkptr "and round to top-left"            0    0
 
 stop
